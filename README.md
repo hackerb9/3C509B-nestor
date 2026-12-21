@@ -122,7 +122,9 @@ The 3C509B-**TP** and **TPO** require software configuration before they can be 
 1. Save settings to EEPROM.
 1. Running `3c509.com 0x60` should now work.
 
-## Excessive memory usage for configuration.
+<details><summary>Click here if you have ≤256K RAM</summary><ul>
+
+### Excessive memory usage for configuration.
 
 If you have 256 KB of RAM or less, please note that, while the driver
 itself will work, the configuration program, 3ccfg.exe will fail even
@@ -135,6 +137,28 @@ available at [TPC-3CCFGCLI][].
 
 [gpdm]: https://github.com/gpdm
 [TPC-3CCFGCLI]: https://github.com/gpdm/TPC-3CCFGCLI "3C509B configuration in ≤256K RAM"
+
+### Excessive memory usage for TCP
+
+Michael Brotman's mTCP is an excellent and relatively lightweight
+TCP/IP stack for early DOS computers. According to
+[VoidStar78][voidstar78], only certain programs will work if you have
+≤256K RAM:
+
+[voidstar78]: https://github.com/hackerb9/3C509B-nestor/issues/2#issuecomment-903984232
+
+| Program    | Works with 256KB? | Notes                                                                      |
+|------------|-------------------|----------------------------------------------------------------------------|
+| DHCP       | Yes               |                                                                            |
+| FTP/FTPSRV | No                | ("could not setup packet buffers")                                         |
+| TELNET     | No                | ("not enough memory" )                                                     |
+| SNTP       | Yes               |                                                                            |
+| PING       | Yes               |                                                                            |
+| HTGET      | Yes               |                                                                            |
+| NC         | Yes               |                                                                            |
+| ICRJR      | Almost            | Can join server. Insufficient RAM to create chat window to join a channel. |
+
+</ul></details>
 
 ## IRQs
 | IRQ | PC/XT Use    | Used by default? | Notes   |

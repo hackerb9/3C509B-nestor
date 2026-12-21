@@ -124,9 +124,17 @@ The 3C509B-**TP** and **TPO** require software configuration before they can be 
 
 ## Excessive memory usage for configuration.
 
-If you have 256 KB of RAM or less, please note that, while the driver itself will work, the configuration program, 3ccfg.exe will fail even when run as a command line program.  
+If you have 256 KB of RAM or less, please note that, while the driver
+itself will work, the configuration program, 3ccfg.exe will fail even
+when run as a command line program.
 
-This is due to 3ccfg.exe being linked with a large text menu library called MEWEL. *[**Help wanted!** Are you an intrepid DOS hacker? Do you feel up to removing MEWEL, leaving a stripped down, command-line only tool? Or, do you think you could write a completely new configuration program based on the Linux kernel source code? Your help is needed. Please apply at issue #2.]*
+This is due to 3ccfg.exe being linked with a large text menu library
+called MEWEL. Thankfully, an intrepid DOS hacker named [Gianpaolo Del
+Matto][gpdm] has written a stripped down, command-line only tool
+available at [TPC-3CCFGCLI][].
+
+[gpdm]: https://github.com/gpdm
+[TPC-3CCFGCLI]: https://github.com/gpdm/TPC-3CCFGCLI "3C509B configuration in ≤256K RAM"
 
 ## IRQs
 | IRQ | PC/XT Use    | Used by default? | Notes   |

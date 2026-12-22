@@ -10,7 +10,7 @@ Here is a driver and a configuration program for the 3C509B family of network in
 Download:
 
 * [3c509.com Driver](3c509.com?raw=true)
-* [3ccfg.exe Configuration](3c5x9x/3ccfg.exe?raw=true))
+* [3ccfg.exe Configuration](3c5x9x/3ccfg.exe?raw=true)
 
 Use:
 ```DOS
@@ -21,11 +21,40 @@ Use:
 ## History
 
 <img align="right" width="25%" src="README.md.d/3Com_3C509BC_Ethernet_NIC.jpg">
-The widespread and easily available 3COM 3C509B network interface card has been long known to work with computers with a 16-bit ISA bus only. However, that was not because the card couldn't work on an 8-bit ISA bus. The driver software uses assembly opcodes found in the 286 processor, which meant older computers such as the IBM PC and XT with 8088 and 8086 simply couldn't run it.
 
-[Nestor](http://www.vcfed.org/forum/member.php?12204-nestor) a.k.a. [Distwave](http://ibmps1.wordpress.com/) of [VCFed.org](http://www.vcfed.org/) took the time in 2012 to replace all the 286 specific assembly instructions with [generic 8086 code](http://www.vcfed.org/forum/showthread.php?30537-Feeling-lucky-is-the-3c509B-compatible-with-8088-using-NE1000-drivers&p=224266#post224266). Nestor used the packet driver source code from [crynwr.com](http://web.archive.org/web/*/http://www.crynwr.com/drivers/), which was released under the GNU GPL license.
+The widespread and easily available 3COM 3C509B network interface card
+was released in 1994 and advertised as requiring a 16-bit ISA bus. For
+decades it was believed to be incompatible with the 8-bit ISA bus
+found on older computers such as the IBM PC and XT. However, it turned
+out that the limitation was from the driver software which uses
+assembly opcodes found in the 80286 processor.
 
-However, while Nestor's driver worked, it required that some cards have their IRQ and other parameters preconfigured on a 286 machine. The 3Com configuration program, 3C5X9CFG.EXE, would die claiming no card was in the machine.  [Predator99](http://www.vcfed.org/forum/showthread.php?30537-Feeling-lucky-is-the-3c509B-compatible-with-8088-using-NE1000-drivers&p=599622#post599622) fixed the problem so it now works on 8088 and 8086 machine. The resulting executable, now called [3ccfg.exe](3c5x9x/3ccfg.exe?raw=true)), has been compressed with PKLITE so that it fits on a single 360K floppy. 
+[Nestor](http://www.vcfed.org/forum/member.php?12204-nestor) a.k.a.
+[Distwave](http://ibmps1.wordpress.com/) of
+[VCFed.org](http://www.vcfed.org/) took the time in 2012 to replace
+all the 286 specific assembly instructions with [generic 8086
+code](http://www.vcfed.org/forum/showthread.php?30537-Feeling-lucky-is-the-3c509B-compatible-with-8088-using-NE1000-drivers&p=224266#post224266).
+Nestor used the packet driver source code from
+[crynwr.com](http://web.archive.org/web/*/http://www.crynwr.com/drivers/),
+which was released under the GNU GPL license.
+
+However, while Nestor's driver worked, it required that some cards
+have their IRQ and other parameters preconfigured on a 286 machine.
+The 3Com configuration program, 3C5X9CFG.EXE, would die claiming no
+card was in the machine.
+
+In 2019, [Predator99][] fixed the problem using DOS DEBUG so
+configuration works on 8088 and 8086 machine. The resulting
+executable, now called [3ccfg.exe](3c5x9x/3ccfg.exe?raw=true)), was
+still a large file due to the MEWEL text menu interface and had to be
+compressed with PKLITE to fit on a 360K floppy disk. The large size of
+the config program meant computers with ≤256K of RAM or single-sided
+(180K) floppy drives could not use it. In 2026, [gpdm][] used an LLM
+to create a completely new, command-line only configuration program
+weighing in at a mere 15K when compressed.
+
+[Predator99]: https://forum.vcfed.org/index.php?threads/feeling-lucky-is-the-3c509b-compatible-with-8088-using-ne1000-drivers.31091/post-897228
+
 
 ### Purpose of this repository
 
@@ -42,38 +71,55 @@ working on the V20 CPU at full speed) to be incorporated in a clean way.
 
 ### Configuration
 
-First, download the configuration tool [3ccfg.exe](3c5x9x/3ccfg.exe?raw=true) to configure your 3C509B. If you run it without arguments, it will give you an easy to use menu based system. Or, you can configure everything from the command line, like so:
+Configuring a 3C509B card only needs to be done once. Download the
+configuration tool [3CCFG.EXE][]. If you run it without arguments, it
+will give you an easy to use menu based system. Or, you can configure
+everything from the command line, like so:
+
+[3CCFG.EXE]: 3c5x9x/3ccfg.exe?raw=true
+[3ccfg.exe]: 3c5x9x/3ccfg.exe?raw=true
 
 ```
 3ccfg.exe configure /int:3 /optimize:dos /modem:none /pnp:disabled /xcvr:auto
 ```
 
-(3ccfg.exe does not work in 256 KB of RAM or less).
+(3ccfg.exe does not work in 256 KB of RAM or less. See below for a
+possible workaround for low memory environments.)
 
 ### Driver
-Download [3c509.com](3c509.com?raw=true) to get Ethernet working.
-You can run it like
+Download Nestor's [3c509.com](3c509.com?raw=true). You'll need to run
+it once every time you boot your computer to get Ethernet working. For
+example, you could put the following in your `AUTOEXEC.BAT`:
+
 ```
 3c509.com 0x60
 ```
 
 ### TCP/IP
 
-To get on the Internet, you'll also need software that handles TCP/IP such as [mTCP](https://www.brutman.com/mTCP/). To use mTCP, you need to create a configuration file and then set an environment variable to point to that file.
+To get on the Internet, you'll also need software that handles TCP/IP.
+I recommend [mTCP][]. To use mTCP, you need to create a configuration
+file ("MTCP.CFG") and then set an environment variable to point to
+that file.
+
+[mTCP]: https://www.brutman.com/mTCP/ "Michael Brutman's excellent TCP/IP stack and tools"
 
 ```DOS
 COPY SAMPLE.CFG MTCP.CFG
 SET MTCPCFG=A:\MTCP.CFG
 ```
 
-Once that is done, you can use `DHCP` to get an IP address and `TELNET` to connect to a remote machine.
+Once that is done, you can use `DHCP` to get an IP address and
+`TELNET` to connect to a remote machine.
+
 ```DOS
 DHCP
 TELNET NETHACK.ALT.ORG
 ```
 
 ## Basic Usage
-Run the COM file with the software interrupt number: **3C509.COM** _<packet_int_no>_
+Run the COM file with the software interrupt number: **3C509.COM**
+_<packet_int_no>_
 
 If you use 0x60, you won't have to edit the mTCP sample file:
 ```dos
@@ -83,8 +129,10 @@ A:\> 3C509.COM 0x60
 
 ## Advanced Usage of 3C509.COM
 
-According to the source code comments, _<packet_int_no>_'s range is 0x60 to 0x66, 0x68 to 0x6f, and 0x7b to 0x7e.
-Why the gaps? 0x67 is the EMS interrupt, 0x70 through 0x77 are used by the second 8259, and 0x7a is used by NetWare's IPX.
+According to the source code comments, _<packet_int_no>_'s range is
+0x60 to 0x66, 0x68 to 0x6f, and 0x7b to 0x7e. Why the gaps? 0x67 is
+the EMS interrupt, 0x70 through 0x77 are used by the second 8259, and
+0x7a is used by NetWare's IPX.
 
 If you run the COM file with no parameters, you'll see this message:
 ```dos
@@ -108,42 +156,95 @@ usage: 3c509 [options] <packet_int_no> [id_port]
 | 3C509B-TP                    | RJ-45<br/>BNC         | 10baseT<br/>10base2                      | With configuration |
 | 3C509B-TPO                   | RJ-45                 | 10baseT                                  | With configuration |
 
-## Software configuration
+## Advanced Software configuration
 
-The 3C509B-**TP** and **TPO** require software configuration before they can be used in a PC or XT as they use IRQ 10 (which didn't exist until the 286). If no NIC is detected by the 3c509.com driver, follow these steps:
+The 3C509B-**TP** and **TPO** require software configuration before
+they can be used in a PC or XT as they default to IRQ 10 (which didn't
+exist until the 286). If no NIC is detected by the 3c509.com driver,
+follow these steps:
 
-1. Run [3CCFG.EXE](3c5x9x/3ccfg.exe?raw=true) (which is a modified-for-8086 version of 3C5X9CFG.EXE, found in [EtherDisk](3c5x9x/3C5X9X.ZIP?raw=true)).
+1. Run [3CCFG.EXE][] (which is a modified-for-8086 version of
+   3C5X9CFG.EXE, found in [EtherDisk](3c5x9x/3C5X9X.ZIP?raw=true)).
    1. Disable PNP
    1. Set the IRQ to 3 (or another free IRQ, such as 7, see table below)
    1. Optimize for DOS
    1. No modem installed (unless you use a serial port)
-   1. If you have an XT-IDE at 0x300, change the Base Address to 0x320.
-   1. If you wish, change port transciever (RJ45, BNC, AUI), but the default (AUTO) should work.
+   1. If you have an XT-IDE at 0x300, change your network card's I/O
+      Base Address to 0x330, or whatever you have free. (See table
+      below of common I/O Port Addresses.)
+   1. If you wish, you may specify the port transciever (RJ45, BNC, AUI), but the default (AUTO) should work.
 1. Save settings to EEPROM.
 1. Running `3c509.com 0x60` should now work.
 
-<details><summary>Click here if you have ≤256K RAM</summary><ul>
 
-### Excessive memory usage for configuration.
+<details><summary>**Common I/O Port Addresses**: Click here to expand</summary><ul>
+The following table is extracted from an early Microsoft Knowledge
+Base article ([Q111019][]) with a few additions:
 
-If you have 256 KB of RAM or less, please note that, while the driver
-itself will work, the configuration program, 3ccfg.exe will fail even
-when run as a command line program.
+[Q111019]: https://jeffpar.github.io/kbarchive/kb/111/Q111019/ "Q111019: List of Hardware Devices and Common I/O Base Address Conflicts | KnowledgeBase Archive"
 
-This is due to 3ccfg.exe being linked with a large text menu library
-called MEWEL. Thankfully, an intrepid DOS hacker named [Gianpaolo Del
-Matto][gpdm] has written a stripped down, command-line only tool
-available at [TPC-3CCFGCLI][].
 
-[gpdm]: https://github.com/gpdm
+                                                    
+| Device                           | Range Used | Potential I/O Base<br/>Address Conflict |
+|----------------------------------|------------|-----------------------------------------|
+| Game Controller                  | 200-20F    | 200                                     |
+| Expansion unit                   | 210-217    | 200                                     |
+| LPT2:  (ISA)                     | 278-27F    | 260                                     |
+| LPT3:  (old PS/2)                | 278-27F    | 260                                     |
+| LCD display on Wyse 2108 PC      |            | 280                                     |
+| COM4                             | 2E8-2EF    | 2E0                                     |
+| COM2                             | 2F8-2FF    | 2F0                                     |
+| XT-IDE Compact Flash drive       |            | 300                                     |
+| Most network adapter cards       |            | 300                                     |
+| SoundBlaster 16 MPU MIDI         | 300-301    | 300                                     |
+| XT Hard drives (MFM)             |            | 320                                     |
+| Some video cards (which?)        |            | 320                                     |
+| MIDI interface                   | 330-331    | 330                                     |
+| Adaptec AHA 154xB/C SCSI         | 330-337    | 330                                     |
+| AdLib Sound CARD (? not 388?)    |            | 338                                     |
+| SCSI adapter                     | 340-34F    | 340                                     |
+| Second Floppy Controller         | 370-377    | 370                                     |
+| LPT1:  (ISA)                     | 378-37F    | 360                                     |
+| LPT2:  (old PS/2)                | 378-37F    | 360                                     |
+| Secondary Bi-Sync interface      | 380-38C    | 380                                     |
+| Primary Bi-Sync interface        | 3A0-3A9    | 3A0                                     |
+| Monochrome Display/Printer Card  | 3B0-3BF    | 3A0                                     |
+| LPT3: (ISA)                      | 3BC-3BF    | 3A0                                     |
+| LPT1: (old PS/2)                 | 3BC-3BF    | 3A0                                     |
+| EGA Adapter                      | 3C0-3CF    | 3C0                                     |
+| CGA Display                      | 3D0-3DF    | 3C0                                     |
+| COM3                             | 3E8-3EF    | 3E0                                     |
+| Floppy Controller                | 3F0-3F7    | 3E0                                     |
+| COM1-Asynchronous Communications | 3F8-3FF    | 3E0                                     |
+
+</details>
+
+[EtherDisk]: 3c5x9x/3C5X9X.ZIP?raw=true
+
+
+<details><summary>**Low Memory**: Click here if you have ≤256K RAM</summary><ul>
+
+### The normal configuration program will not work
+
+If you have 256 KB of RAM or less, please note that, while the network
+driver itself will work, the configuration program, 3ccfg.exe will
+fail even when run as a command line program. This is due to 3ccfg.exe
+being linked with a large text menu library called MEWEL. [Gianpaolo
+Del Matto][gpdm] has written (with LLM assistance) a stripped down,
+command-line only tool available at [TPC-3CCFGCLI][], but (as of
+December 2026) it is still in the experimental phase and has not been
+widely tested.
+
+[gpdm]: https://github.com/gpdm "Gianpaolo Del Matto on GitHub"
 [TPC-3CCFGCLI]: https://github.com/gpdm/TPC-3CCFGCLI "3C509B configuration in ≤256K RAM"
 
-### Excessive memory usage for TCP
+### mTCP programs may not work
 
-Michael Brotman's mTCP is an excellent and relatively lightweight
-TCP/IP stack for early DOS computers. According to
-[VoidStar78][voidstar78], only certain programs will work if you have
-≤256K RAM:
+Michael Brotman's [mTCP][] is an excellent and relatively lightweight
+TCP/IP stack for early DOS computers which is intended to work with
+computers with as little as 96K of RAM. However, according to
+[VoidStar78][voidstar78], only certain programs actually work with
+256K RAM:
 
 [voidstar78]: https://github.com/hackerb9/3C509B-nestor/issues/2#issuecomment-903984232
 
@@ -161,35 +262,35 @@ TCP/IP stack for early DOS computers. According to
 </ul></details>
 
 ## IRQs
-| IRQ | PC/XT Use    | Used by default? | Notes   |
-| --- | ------------ | ---------------- | ------- |
-| 0   | System Timer | yes | Not wired to ISA bus |
-| 1   | Keyboard     | yes | Not wired to ISA bus |
-| 2   | Available    |     | Not allowed by 3C5X9CFG |
-| 3   | COM2 / COM4  |     |
-| 4   | COM1 / COM3  | yes |
-| 5   | Hard Disk<br/>Soundcard    |     |
-| 6   | Floppy       | yes |
-| 7   | Parallel     | yes | Some people remove LPT1 to free this IRQ |
+| IRQ | PC/XT Use               | Used by default? | Notes                                    |
+|-----|-------------------------|------------------|------------------------------------------|
+| 0   | System Timer            | yes              | Not wired to ISA bus                     |
+| 1   | Keyboard                | yes              | Not wired to ISA bus                     |
+| 2   | Available               |                  | Not allowed by 3C5X9CFG                  |
+| 3   | COM2 / COM4             |                  |                                          |
+| 4   | COM1 / COM3             | yes              |                                          |
+| 5   | Hard Disk<br/>Soundcard |                  |                                          |
+| 6   | Floppy                  | yes              |                                          |
+| 7   | Parallel                | yes              | Some people remove LPT1 to free this IRQ |
 
 ## Factory Defaults
 
 At least for the 3C509B-TP these are the factory default settings:
 
-| Setting                           | Default                | Command line parameter | Possible Values
-| --------------------------------- | ---------------------- | ---------------------- | --------------- |
-| I/O base address                  | 300H                   | /IOBASE:               | 200..3E0, in increments of 10 |
-| Interrupt request level           | 10                     | /INT:                  | 3, 5, 7, 9, 10, 11, 12, 15 |
-| Transceiver type                  | auto select            | /XCVR:                 | AUTO, TP, COAX, AUI |
-| Network driver optimization       | Windows or OS/2 client | /OPTIMIZE:             | DOS, Windows, OS/2, server |
-| Maximum interrupt disable time    | 500 microseconds       | /MODEM:                | 25-1600, in increments of 25ms, or use<br/>None, 1200, 2400, 9600, 19200, 38400 |
-| Plug and Play Capability          | enabled                | /PNP:                  | ENABLED, DISABLED |
-| Full duplex                       | disabled               | /FULLDUPLEX:           | ENABLED, DISABLED |
-| Boot PROM Size                    | disabled               | /BSIZE:                | 8,16,32,disabled |       
-| Boot PROM Address                 | D0000h                 | /BADDRESS:             | C2000-DE000      |       
-| Link beat (pre-10base-T only)     | disabled               | /LINKBEAT:             | disabled, enabled |
-| Configuration & Diagnostic Port<br/>(Do not change unless another device is on address 110)  | 110                    | /CONFIGPORT:           | 100-1E0, in increments of 10 |
-| Insert wait state each bus cycle<br/>(Allows NIC to work in computers with marginal ISA I/O bus timing)  | disabled               | /SYNCREADY:            | disabled, enabled |
+| Setting                        | Default                | Command line parameter | Possible Values                                                                 |
+|--------------------------------|------------------------|------------------------|---------------------------------------------------------------------------------|
+| I/O base address               | 300H                   | /IOBASE:               | 200..3E0, in increments of 10.  (Note: XT-IDE also defaults to 300H)            |
+| Interrupt request level        | 10                     | /INT:                  | 3, 5, 7, 9, 10, 11, 12, 15                                                      |
+| Transceiver type               | auto select            | /XCVR:                 | AUTO, TP, COAX, AUI                                                             |
+| Network driver optimization    | Windows or OS/2 client | /OPTIMIZE:             | DOS, Windows, OS/2, server                                                      |
+| Maximum interrupt disable time | 500 microseconds       | /MODEM:                | 25-1600, in increments of 25ms, or use<br/>None, 1200, 2400, 9600, 19200, 38400 |
+| Plug and Play Capability       | enabled                | /PNP:                  | ENABLED, DISABLED                                                               |
+| Full duplex                    | disabled               | /FULLDUPLEX:           | ENABLED, DISABLED                                                               |
+| Boot PROM Size                 | disabled               | /BSIZE:                | 8,16,32,disabled                                                                |
+| Boot PROM Address              | D0000h                 | /BADDRESS:             | C2000-DE000                                                                     |
+| Link beat (pre-10base-T only)  | disabled               | /LINKBEAT:             | disabled, enabled                                                               |
+| Configuration & Diagnostic Port<br/>(Do not change unless another device is on address 110)             | 110      | /CONFIGPORT: | 100-1E0, in increments of 10   |
+| Insert wait state each bus cycle<br/>(Allows NIC to work in computers with marginal ISA I/O bus timing) | disabled | /SYNCREADY:  | disabled, enabled              |
 
 
 ## Suggested setting
@@ -200,7 +301,13 @@ If not using a serial port, I suggest the following command:
 3CCFG.EXE CONFIGURE /int:3 /optimize:dos /modem:none /pnp:disabled /xcvr:auto
 ```
 
-A serial card may drop bytes if the 3C509B doesn't give up the bus frequently enough to allow other IRQs to be handled. Note that if your serial card has a 16**5**50 UART, you can also use `/modem:none` as it will buffer bytes in the FIFO. If you use a serial card with the older 8250 (or 16**4**50 UART), use `/modem:9600`, or whatever baud rate you use your serial port at. The lower the baud, the better your Ethernet performance will be. 
+A serial card may drop bytes if the 3C509B doesn't give up the bus
+frequently enough to allow other IRQs to be handled. If your serial
+card has a 16**5**50 UART, you can also use `/modem:none` as it will
+buffer bytes in the FIFO. If you use a serial card with the older 8250
+(or 16**4**50 UART), use `/modem:9600`, or whatever baud rate you use
+your serial port at. The lower the baud, the better your Ethernet
+performance will be.
 
 
 ## Probably irrelevant BIOS bug

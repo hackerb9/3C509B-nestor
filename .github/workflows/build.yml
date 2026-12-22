@@ -18,7 +18,7 @@ jobs:
       run: |
         sudo apt install dosbox rename
         cd tasm
-        dosbox -c "MOUNT C: ." -c "C:" -c "MAKE" -c exit
+        dosbox -c "MOUNT C: ." -c "C:" -c "MAKE" -c "IF EXIST 3C509.COM EXIT"
         rename 's/^/tasm-/' *LST *COM *MAP
     - uses: "marvinpinto/action-automatic-releases@latest"
       with:

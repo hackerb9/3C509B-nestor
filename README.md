@@ -170,7 +170,7 @@ follow these steps:
    1. Optimize for DOS
    1. No modem installed (unless you use a serial port)
    1. If you have an XT-IDE at 0x300, change your network card's I/O
-      Base Address to 0x330, or whatever you have free. (See table
+      Base Address to 0x360, or whatever you have free. (See table
       below of common I/O Port Addresses.)
    1. If you wish, you may specify the port transciever (RJ45, BNC, AUI), but the default (AUTO) should work.
 1. Save settings to EEPROM.
@@ -179,38 +179,38 @@ follow these steps:
 
 <details><summary>**Common I/O Port Addresses**: Click here to expand</summary><ul>
 The following table is extracted from an early Microsoft Knowledge
-Base article ([Q111019][]) with a few additions:
+Base article ([Q111019][]) with a few additions, such as the XT-IDE.
+
+Note that the 3C509B uses 16 addresses, usually from 0x300 to 0x30F.
+While the table suggests that a base address of 0x360 might conflict
+with the printer port at 0x378, it will not. The 3C509B will only span
+from 0x360 to 0x36F.
+
 
 [Q111019]: https://jeffpar.github.io/kbarchive/kb/111/Q111019/ "Q111019: List of Hardware Devices and Common I/O Base Address Conflicts | KnowledgeBase Archive"
-
-
                                                     
 | Device                           | Range Used | Potential I/O Base<br/>Address Conflict |
 |----------------------------------|------------|-----------------------------------------|
 | Game Controller                  | 200-20F    | 200                                     |
 | Expansion unit                   | 210-217    | 200                                     |
-| LPT2:  (ISA)                     | 278-27F    | 260                                     |
-| LPT3:  (old PS/2)                | 278-27F    | 260                                     |
+| LPT2:  (ISA), LPT3:  (old PS/2)  | 278-27F    | 260                                     |
 | LCD display on Wyse 2108 PC      |            | 280                                     |
 | COM4                             | 2E8-2EF    | 2E0                                     |
 | COM2                             | 2F8-2FF    | 2F0                                     |
 | XT-IDE Compact Flash drive       |            | 300                                     |
-| Most network adapter cards       |            | 300                                     |
-| SoundBlaster 16 MPU MIDI         | 300-301    | 300                                     |
-| XT Hard drives (MFM)             |            | 320                                     |
-| Some video cards (which?)        |            | 320                                     |
+| Most network adapter cards       | 300-31F    | 300                                     |
+| XT Hard drives (MFM, RLL)        |            | 320                                     |
+| Some video cards [which?]        |            | 320                                     |
 | MIDI interface                   | 330-331    | 330                                     |
 | Adaptec AHA 154xB/C SCSI         | 330-337    | 330                                     |
-| AdLib Sound CARD (? not 388?)    |            | 338                                     |
+| AdLib Sound CARD (?not 388?)     |            | 338                                     |
 | SCSI adapter                     | 340-34F    | 340                                     |
-| Second Floppy Controller         | 370-377    | 370                                     |
-| LPT1:  (ISA)                     | 378-37F    | 360                                     |
-| LPT2:  (old PS/2)                | 378-37F    | 360                                     |
+| LPT1:  (ISA), LPT2:  (old PS/2)  | 378-37F    | 360                                     |
+| Second Floppy Controller         | 370-377    | 360                                     |
 | Secondary Bi-Sync interface      | 380-38C    | 380                                     |
 | Primary Bi-Sync interface        | 3A0-3A9    | 3A0                                     |
 | Monochrome Display/Printer Card  | 3B0-3BF    | 3A0                                     |
-| LPT3: (ISA)                      | 3BC-3BF    | 3A0                                     |
-| LPT1: (old PS/2)                 | 3BC-3BF    | 3A0                                     |
+| LPT3: (ISA),  LPT1: (old PS/2)   | 3BC-3BF    | 3A0                                     |
 | EGA Adapter                      | 3C0-3CF    | 3C0                                     |
 | CGA Display                      | 3D0-3DF    | 3C0                                     |
 | COM3                             | 3E8-3EF    | 3E0                                     |
@@ -231,8 +231,8 @@ driver itself will work, the configuration program, 3ccfg.exe will
 fail even when run as a command line program. This is due to 3ccfg.exe
 being linked with a large text menu library called MEWEL. [Gianpaolo
 Del Matto][gpdm] has written (with LLM assistance) a stripped down,
-command-line only tool available at [TPC-3CCFGCLI][], but (as of
-December 2026) it is still in the experimental phase and has not been
+command-line only tool available at [TPC-3CCFGCLI][]. However, as of
+December 2026 it is still in the experimental phase and has not been
 widely tested.
 
 [gpdm]: https://github.com/gpdm "Gianpaolo Del Matto on GitHub"
@@ -242,22 +242,23 @@ widely tested.
 
 Michael Brotman's [mTCP][] is an excellent and relatively lightweight
 TCP/IP stack for early DOS computers which is intended to work with
-computers with as little as 96K of RAM. However, according to
-[VoidStar78][voidstar78], only certain programs actually work with
-256K RAM:
+computers with 128KB to 384KB of RAM, depending on the application.
+Here are the results when [VoidStar78][voidstar78] tested out mTCP on
+a machine with 256KB of RAM:
 
 [voidstar78]: https://github.com/hackerb9/3C509B-nestor/issues/2#issuecomment-903984232
 
-| Program    | Works with 256KB? | Notes                                                                      |
-|------------|-------------------|----------------------------------------------------------------------------|
-| DHCP       | Yes               |                                                                            |
-| FTP/FTPSRV | No                | ("could not setup packet buffers")                                         |
-| TELNET     | No                | ("not enough memory" )                                                     |
-| SNTP       | Yes               |                                                                            |
-| PING       | Yes               |                                                                            |
-| HTGET      | Yes               |                                                                            |
-| NC         | Yes               |                                                                            |
-| ICRJR      | Almost            | Can join server. Insufficient RAM to create chat window to join a channel. |
+| Program | Works with 256KB? | SET these Variables to lower RAM usage                                    | Notes                                                                      |
+|---------|-------------------|---------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| DHCP    | Yes               |                                                                           |                                                                            |
+| FTP     | No                | FTP_TCP_BUFFER 1024, FTP_FILE_BUFFER 1024, FTP_MLIST_BUFFER 1024          | "could not setup packet buffers", parameters go in MTCP.CFG              |
+| FTPSRV  | No                | FTPSRV_TCPBUFFER_SIZE 4096, FTPSRV_FILEBUFFER_SIZE 4096, FTPSRV_CLIENTS 1 | parameters go in MTCP.CFG                                                  |
+| TELNET  | No (?)            |                                                                           | 192K is "not enough memory"                                                      |
+| SNTP    | Yes               |                                                                           |                                                                            |
+| PING    | Yes               |                                                                           |                                                                            |
+| HTGET   | Yes               |                                                                           |                                                                            |
+| NC      | Yes               | READBUF=0, WRITEBUF=0                                                     |                                                                            |
+| ICRJR   | Almost            | IRCJR_BACKSCROLL=0, IRCJR_BACKSCROLL_CHAT=0, IRCJR_BACKSCROLL_SERVER=0    | Can join server. Insufficient RAM to create chat window to join a channel. |
 
 </ul></details>
 

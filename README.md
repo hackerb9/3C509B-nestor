@@ -51,7 +51,8 @@ compressed with PKLITE to fit on a 360K floppy disk. The large size of
 the config program meant computers with ≤256K of RAM or single-sided
 (180K) floppy drives could not use it. In 2026, [gpdm][] used an LLM
 to create a completely new, command-line only configuration program
-weighing in at a mere 15K when compressed.
+weighing in at only 25K. Unfortunately, it does not seem to work quite
+yet.
 
 [Predator99]: https://forum.vcfed.org/index.php?threads/feeling-lucky-is-the-3c509b-compatible-with-8088-using-ne1000-drivers.31091/post-897228
 
@@ -84,7 +85,7 @@ everything from the command line, like so:
 ```
 
 (3ccfg.exe does not work in 256 KB of RAM or less. See below for a
-possible workaround for low memory environments.)
+possible workaround for memory scarce environments.)
 
 ### Driver
 Download Nestor's [3c509.com](3c509.com?raw=true). You'll need to run
@@ -222,18 +223,20 @@ from 0x360 to 0x36F.
 [EtherDisk]: 3c5x9x/3C5X9X.ZIP?raw=true
 
 
-<details><summary>**Low Memory**: Click here if you have ≤256K RAM</summary><ul>
+<details><summary>**Little Memory**: Click here if you have ≤ 256KB RAM</summary><ul>
 
 ### The normal configuration program will not work
 
 If you have 256 KB of RAM or less, please note that, while the network
 driver itself will work, the configuration program, 3ccfg.exe will
 fail even when run as a command line program. This is due to 3ccfg.exe
-being linked with a large text menu library called MEWEL. [Gianpaolo
-Del Matto][gpdm] has written (with LLM assistance) a stripped down,
-command-line only tool available at [TPC-3CCFGCLI][]. However, as of
-December 2026 it is still in the experimental phase and has not been
-widely tested.
+being linked with a large text menu library called MEWEL. You may need
+to use a different machine for the configuration step. 
+ 
+[Gianpaolo Del Matto][gpdm] has written (with LLM assistance) a
+stripped down, command-line only tool available at [TPC-3CCFGCLI][].
+However, as of December 2026 it is still in the experimental phase and
+has not been widely tested.
 
 [gpdm]: https://github.com/gpdm "Gianpaolo Del Matto on GitHub"
 [TPC-3CCFGCLI]: https://github.com/gpdm/TPC-3CCFGCLI "3C509B configuration in ≤256K RAM"
